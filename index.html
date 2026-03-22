@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot das Meninas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #f0f8ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .chat-container {
+            background-color: white;
+            width: 100%;
+            max-width: 450px;
+            height: 600px;
+            border-radius: 15px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background-color: #ff69b4;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 20px;
+            line-height: 1.4;
+        }
+
+        .bot-message {
+            background-color: #e6e6fa;
+            align-self: flex-start;
+        }
+
+        .user-message {
+            background-color: #ffb6c1;
+            color: white;
+            align-self: flex-end;
+        }
+
+        .chat-options {
+            padding: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-top: 1px solid #eee;
+        }
+
+        .option-btn {
+            background-color: #add8e6;
+            color: #333;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .option-btn:hover {
+            background-color: #87ceeb;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">🤖 Chatbot das Meninas</div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-options" id="chatOptions"></div>
+    </div>
+
+    <script>
+        // Elementos do DOM
+        const chatMessages = document.getElementById('chatMessages');
+        const chatOptions = document.getElementById('chatOptions');
+
+        // Dados das meninas
+        const girls = {
+            ana: {
+                name: "Ana Flávia",
+                age: 12,
+                questions: [
+                    {
+                        text: "Qual é o melhor jogo para celular?",
+                        answer: "Eu acho que jogos como Minecraft, Among Us ou Stardew Valley são bem legais! Eles são divertidos e ajudam a exercitar a criatividade ou o trabalho em equipe 😊"
+                    },
+                    {
+                        text: "O que eu posso fazer no meu aniversário?",
+                        answer: "Você pode fazer uma festa em casa com amigos, ir ao cinema, fazer uma atividade como pintura em tela ou até mesmo uma tarde de jogos de tabuleiro! Tudo depende do que você mais gosta 🎂"
+                    },
+                    {
+                        text: "Quais séries são legais para mim assistir?",
+                        answer: "Séries como Stranger Things, The Baby-Sitters Club ou Avatar: A Lenda de Aang são ótimas opções! Elas têm histórias empolgantes e não são muito assustadoras 📺"
+                    }
+                ]
+            },
+            livia: {
+                name: "Lívia Rafaela",
+                age: 9,
+                questions: [
+                    {
+                        text: "Quais são os melhores desenhos animados?",
+                        answer: "Meus favoritos são Dora Aventureira, Peppa Pig, Masha e o Urso e PJ Masks! Eles são super divertidos e tem muitas histórias legais 🐻"
+                    },
+                    {
+                        text: "Como fazer um lanche gostoso?",
+                        answer: "Você pode fazer um sanduíche de pasta de amendoim com banana, ou um bolo de micro-ondas rápido! Sempre peça ajuda da mamãe ou papai na cozinha, tá bem? 🍞"
+                    },
+                    {
+                        text: "O que eu posso brincar sozinha?",
+                        answer: "Você pode fazer desenhos, montar quebra-cabeças, brincar de faz de conta com bonecas ou até criar histórias para contar depois para a família 🎨"
+                    }
+                ]
+            }
+        };
+
+        // Função para adicionar mensagem no chat
+        function addMessage(text, isBot = true) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = isBot ? 'message bot-message' : 'message user-message';
+            messageDiv.textContent = text;
+            chatMessages.appendChild(messageDiv);
+            // Rola para a última mensagem
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Função para mostrar opções de botão
+        function showOptions(options) {
+            chatOptions.innerHTML = '';
+            options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option.text;
+                btn.addEventListener('click', () => {
+                    addMessage(option.text, false);
+                    chatOptions.classList.add('hidden');
+                    setTimeout(() => {
+                        addMessage(option.answer);
+                        // Mostra opção de voltar ou conversar com a outra menina
+                        if (option.isGirlChoice) {
+                            showOptions([
+                                { text: "Fazer outra pergunta", action: () => showGirlQuestions(option.girlKey) },
+                                { text: "Conversar com a outra irmã", action: () => startChat() }
+                            ]);
+                        } else {
+                            option.action();
+                        }
+                    }, 800);
+                });
+                chatOptions.appendChild(btn);
+            });
+            chatOptions.classList.remove('hidden');
+        }
+
+        // Função para mostrar perguntas da menina selecionada
+        function showGirlQuestions(girlKey) {
+            const girl = girls[girlKey];
+            const questionsOptions = girl.questions.map(question => ({
+                text: question.text,
+                answer: question.answer,
+                girlKey: girlKey
+            }));
+            showOptions(questionsOptions);
+        }
+
+        // Função inicial do chat
+        function startChat() {
+            chatMessages.innerHTML = '';
+            addMessage("Oi oi! 🎉 Você é a Ana Flávia ou a Lívia Rafaela?");
+            showOptions([
+                { 
+                    text: "Eu sou a Ana Flávia", 
+                    answer: `Olá Ana Flávia! Eu sei que você tem ${girls.ana.age} anos! Que legal! 🥳 Escolha uma pergunta abaixo que você quer fazer:`,
+                    girlKey: 'ana',
+                    isGirlChoice: true
+                },
+                { 
+                    text: "Eu sou a Lívia Rafaela", 
+                    answer: `Olá Lívia Rafaela! Eu sei que você tem ${girls.livia.age} anos! Que princesa! 👑 Escolha uma pergunta abaixo que você quer fazer:`,
+                    girlKey: 'livia',
+                    isGirlChoice: true
+                }
+            ]);
+        }
+
+        // Inicia o chat quando a página carrega
+        window.addEventListener('load', startChat);
+    </script>
+</body>
+</html>
